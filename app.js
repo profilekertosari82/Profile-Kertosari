@@ -244,6 +244,13 @@
     }
   }
 
+  function cleanCell(raw) {
+    return String(raw || "")
+      .replace(/\u00A0/g, " ")
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
+      .trim();
+  }
+
   // RFC-4180 CSV parser (aman untuk koma, tanda kutip ganda, & multiline sel)
   function parseCsv(text) {
     const clean = text.replace(/^\uFEFF/, "");
@@ -293,32 +300,32 @@
       rows.push(row);
     }
 
-    const nonEmptyRows = rows.filter((r) => r.some((cell) => cell.trim() !== ""));
+    const nonEmptyRows = rows.filter((r) => r.some((cell) => cleanCell(cell) !== ""));
     if (nonEmptyRows.length < 2) return [];
 
-    const headers = nonEmptyRows[0].map((h) => h.trim().toLowerCase());
+    const headers = nonEmptyRows[0].map((h) => cleanCell(h).toLowerCase());
     return nonEmptyRows.slice(1).map((cols) => {
       const obj = {};
       headers.forEach((header, idx) => {
-        if (header) obj[header] = (cols[idx] || "").trim();
+        if (header) obj[header] = cleanCell(cols[idx]);
       });
       return obj;
     });
   }
 
   function isTampil(row) {
-    return (row.status || "").trim().toLowerCase() === "tampil";
+    return cleanCell(row.status).toLowerCase() === "tampil";
   }
 
   function hasText(raw) {
-    const val = (raw || "").trim();
+    const val = cleanCell(raw);
     return val !== "" && val !== "-";
   }
 
   function isValidHttpUrl(raw) {
     if (!raw) return false;
     try {
-      const parsed = new URL(raw.trim());
+      const parsed = new URL(cleanCell(raw));
       return parsed.protocol === "https:" || parsed.protocol === "http:";
     } catch {
       return false;
@@ -326,7 +333,7 @@
   }
 
   function toDriveThumbnail(rawUrl) {
-    const trimmed = (rawUrl || "").trim();
+    const trimmed = cleanCell(rawUrl);
     if (!isValidHttpUrl(trimmed)) return "";
 
     try {
@@ -354,7 +361,7 @@
   }
 
   function formatWaNumber(raw) {
-    let digits = (raw || "").replace(/\D/g, "");
+    let digits = cleanCell(raw).replace(/\D/g, "");
     if (!digits) return "";
     if (digits.startsWith("0")) {
       digits = "62" + digits.slice(1);
@@ -364,30 +371,43 @@
     return digits.length >= 9 ? digits : "";
   }
 
-  // Validasi ketat: semua kolom wajib terisi (kolom *_EN opsional)
+  // Validasi Potensi: Status = Tampil (Arsip/kosong tidak tampil).
+  // Wajib: Nama_Potensi & Deskripsi_Singkat (sisanya opsional).
   function isValidPotensiRow(row) {
     if (!isTampil(row)) return false;
-    return (
-      hasText(row.id) &&
-      hasText(row.nama_potensi) &&
-      hasText(row.deskripsi_singkat) &&
-      hasText(row.deskripsi_lengkap) &&
-      isValidHttpUrl(row.link_foto_drive)
-    );
+
+    const missing = [];
+    if (!hasText(row.nama_potensi)) missing.push("Nama_Potensi");
+    if (!hasText(row.deskripsi_singkat)) missing.push("Deskripsi_Singkat");
+
+    if (missing.length > 0) {
+      console.warn(
+        `[Potensi] Baris "${cleanCell(row.nama_potensi) || "(tanpa nama)"}" (Status=Tampil) dilewati — kolom wajib kosong: ${missing.join(", ")}`
+      );
+      return false;
+    }
+    return true;
   }
 
-  // Validasi ketat: semua kolom wajib terisi kecuali Link_Maps & *_EN
+  // Validasi UMKM: Status = Tampil (Arsip/kosong tidak tampil).
+  // Wajib: Nama_UMKM, Kategori, Dusun_Alamat, Deskripsi_Produk, & Kategori_EN (sisanya opsional).
   function isValidUmkmRow(row) {
     if (!isTampil(row)) return false;
-    return (
-      hasText(row.id) &&
-      hasText(row.nama_umkm) &&
-      hasText(row.kategori) &&
-      hasText(row.dusun_alamat) &&
-      hasText(row.deskripsi_produk) &&
-      Boolean(formatWaNumber(row.nomor_wa)) &&
-      isValidHttpUrl(row.link_foto_drive)
-    );
+
+    const missing = [];
+    if (!hasText(row.nama_umkm)) missing.push("Nama_UMKM");
+    if (!hasText(row.kategori)) missing.push("Kategori");
+    if (!hasText(row.dusun_alamat)) missing.push("Dusun_Alamat");
+    if (!hasText(row.deskripsi_produk)) missing.push("Deskripsi_Produk");
+    if (!hasText(row.kategori_en)) missing.push("Kategori_EN");
+
+    if (missing.length > 0) {
+      console.warn(
+        `[UMKM] Baris "${cleanCell(row.nama_umkm) || "(tanpa nama)"}" (Status=Tampil) dilewati — kolom wajib kosong: ${missing.join(", ")}`
+      );
+      return false;
+    }
+    return true;
   }
 
   function createPlaceholder() {
@@ -813,11 +833,17 @@
     }, 220);
   }
 
-  async function fetchSheetRows(csvUrl, validator) {
+  async function fetchSheetRows(csvUrl, validator, label) {
     const res = await fetch(csvUrl, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
     const rows = parseCsv(text);
+    if (rows.length > 0 && !Object.prototype.hasOwnProperty.call(rows[0], "status")) {
+      console.warn(
+        `[${label}] Kolom header "Status" tidak ditemukan. Header yang terbaca:`,
+        Object.keys(rows[0])
+      );
+    }
     return validator ? rows.filter(validator) : rows.filter(isTampil);
   }
 
@@ -854,14 +880,14 @@
       setLanguage("id", false);
     }
 
-    const loadTab = async (url, key, statusKey, validator, onDone) => {
+    const loadTab = async (url, key, statusKey, validator, label, onDone) => {
       if (!isValidHttpUrl(url)) {
         state[statusKey] = "error-config";
         onDone();
         return;
       }
       try {
-        state[key] = await fetchSheetRows(url, validator);
+        state[key] = await fetchSheetRows(url, validator, label);
         state[statusKey] = "ready";
       } catch {
         state[key] = [];
@@ -876,6 +902,7 @@
         "potensi",
         "potensiStatus",
         isValidPotensiRow,
+        "Potensi",
         renderPotensi
       ),
       loadTab(
@@ -883,6 +910,7 @@
         "umkm",
         "umkmStatus",
         isValidUmkmRow,
+        "UMKM",
         () => {
           renderUmkmCategories();
           renderUmkm();
