@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Kertosari</title>
+  <meta name="description" content="Website profil, potensi, dan katalog UMKM Desa Kertosari, Kecamatan Singorojo, Kabupaten Kendal.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231b4b38'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' transform='translate(3 2.5) scale(0.75)'%3E%3Cpath d='M12 22V8'/%3E%3Cpath d='M5 12c0-5 3.5-8 7-9 3.5 1 7 4 7 9 0 3.2-2.2 5.6-7 6-4.8-.4-7-2.8-7-6Z'/%3E%3C/g%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kertosari-theme");
+        var dark = saved
+          ? saved === "dark"
+          : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-container">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22V8"/>
+            <path d="M5 12c0-5 3.5-8 7-9 3.5 1 7 4 7 9 0 3.2-2.2 5.6-7 6-4.8-.4-7-2.8-7-6Z"/>
+          </svg>
+        </span>
+        <span data-i18n="brandName">Desa Kertosari</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="site-nav" id="siteNav" data-i18n-aria="navAria" aria-label="Navigasi utama">
+          <a href="#profil" class="nav-link is-active" data-section="profil" data-i18n="navProfil">Profil</a>
+          <a href="#potensi" class="nav-link" data-section="potensi" data-i18n="navPotensi">Potensi</a>
+          <a href="#umkm" class="nav-link" data-section="umkm" data-i18n="navUmkm">UMKM</a>
+        </nav>
+
+        <div class="nav-controls">
+          <div class="lang-switch" id="langSwitch" hidden role="group" data-i18n-aria="langToggleAria" aria-label="Pilih bahasa">
+            <button type="button" class="lang-btn is-active" data-lang="id">ID</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn theme-toggle"
+            id="themeToggle"
+            aria-label="Aktifkan mode gelap"
+            title="Aktifkan mode gelap"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn menu-toggle"
+            id="menuToggle"
+            aria-expanded="false"
+            aria-controls="siteNav"
+            data-i18n-aria="menuToggleAria"
+            aria-label="Buka menu navigasi"
+          >
+            <svg class="icon-menu" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+            <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="heroHeading">
+      <div class="hero-content container">
+        <span class="hero-pill">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span data-i18n="heroLocation">Kec. Singorojo · Kab. Kendal</span>
+        </span>
+        <h1 class="hero-title" id="heroHeading" data-i18n="heroTitle">Desa Kertosari</h1>
+        <div class="hero-actions">
+          <a href="#profil" class="btn btn-hero" data-i18n="heroCta">Lihat Profil</a>
+          <a href="#umkm" class="btn btn-hero-ghost" data-i18n="heroCtaUmkm">Jelajahi UMKM</a>
+        </div>
+      </div>
+
+      <a href="#profil" class="hero-scroll" data-i18n-aria="heroScrollAria" aria-label="Gulir ke profil desa">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </a>
+    </section>
+
+    <section class="section" id="profil" aria-labelledby="profilHeading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow" data-i18n="profilEyebrow">Tentang Desa</span>
+          <h2 class="section-title" id="profilHeading" data-i18n="profilTitle">Profil Desa Kertosari</h2>
+        </div>
+
+        <div class="profil-layout">
+          <div class="profil-left reveal">
+            <div class="profil-card">
+              <p class="profil-description" data-i18n="profilDesc">
+                Desa Kertosari terletak di Kecamatan Singorojo, Kabupaten Kendal, Jawa Tengah, dengan luas daerah mencapai 13,55 km². Secara administratif, wilayah desa ini terbagi ke dalam 6 dusun yang mencakup 14 RW dan 66 RT. Berdasarkan publikasi Kecamatan Singorojo Dalam Angka 2026 dari BPS Kabupaten Kendal, Desa Kertosari dihuni oleh 11.266 jiwa dan tercatat sebagai desa dengan jumlah penduduk terbanyak di Kecamatan Singorojo.
+              </p>
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+              <div class="stat-card">
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 7v10l6 3 6-3 6 3V7l-6-3-6 3-6-3Z"/>
+                    <path d="M9 4v16M15 7v13"/>
+                  </svg>
+                </span>
+                <span class="stat-value">
+                  <span class="stat-num" data-count="13.55" data-decimals="2">13,55</span><span class="stat-unit"> km²</span>
+                </span>
+                <span class="stat-label" data-i18n="statLuasLabel">Luas Wilayah</span>
+              </div>
+
+              <div class="stat-card">
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+                    <path d="M9 22V12h6v10"/>
+                  </svg>
+                </span>
+                <span class="stat-value">
+                  <span class="stat-num" data-count="6" data-decimals="0">6</span>
+                </span>
+                <span class="stat-label" data-i18n="statDusunLabel">Dusun</span>
+              </div>
+
+              <div class="stat-card">
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                  </svg>
+                </span>
+                <span class="stat-value">
+                  <span class="stat-num" data-count="14" data-decimals="0">14</span>
+                  <span class="stat-sep"> / </span>
+                  <span class="stat-num" data-count="66" data-decimals="0">66</span>
+                </span>
+                <span class="stat-label" data-i18n="statRwRtLabel">RW / RT</span>
+              </div>
+
+              <div class="stat-card">
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </span>
+                <span class="stat-value">
+                  <span class="stat-num" data-count="11266" data-decimals="0">11.266</span>
+                </span>
+                <span class="stat-label" data-i18n="statJiwaLabel">Jiwa (Terbanyak di Singorojo)</span>
+              </div>
+            </div>
+
+            <p class="stats-source">
+              <span data-i18n="statSourcePrefix">Sumber:</span>
+              <a
+                href="https://kendalkab.bps.go.id/id/publication/2026/09/28/caab4cf60710eb6a1a01d3b3/kecamatan-singorojo-dalam-angka-2026.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="statSourceLink"
+              >Kecamatan Singorojo Dalam Angka 2026 (BPS Kabupaten Kendal)</a>
+            </p>
+          </div>
+
+          <div class="map-card">
+            <div class="map-header">
+              <h3 class="map-heading" data-i18n="mapTitle">Peta Wilayah Desa Kertosari</h3>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Kertosari%2C+Kec.+Singorojo%2C+Kabupaten+Kendal%2C+Jawa+Tengah"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="map-open-link"
+              >
+                <span data-i18n="mapOpenBtn">Buka Maps</span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 3h6v6M10 14 21 3"/>
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                </svg>
+              </a>
+            </div>
+
+            <div class="map-embed">
+              <iframe
+                src="https://www.google.com/maps?q=Kertosari%2C%20Kec.%20Singorojo%2C%20Kabupaten%20Kendal%2C%20Jawa%20Tengah&amp;output=embed"
+                width="600"
+                height="380"
+                title="Peta Wilayah Desa Kertosari"
+                data-i18n-title="mapTitle"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+              ></iframe>
+            </div>
+
+            <div class="map-footer">
+              <span class="map-address-text">
+                <strong data-i18n="mapAddressLabel">Kantor Desa:</strong>
+                <span data-i18n="footerAddress">Brayotimur, Kertosari, Kec. Singorojo, Kabupaten Kendal, Jawa Tengah 51382</span>
+              </span>
+              <button type="button" class="chip-action copy-address-btn" data-copy-address>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span data-i18n="copyAddressBtn">Salin Alamat</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="potensi" aria-labelledby="potensiHeading">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header">
+            <span class="eyebrow" data-i18n="potensiEyebrow">Komoditas &amp; Unggulan</span>
+            <h2 class="section-title" id="potensiHeading" data-i18n="potensiTitle">Potensi Desa</h2>
+            <p class="section-subtitle" data-i18n="potensiSubtitle">
+              Beragam potensi unggulan yang dimiliki masyarakat Desa Kertosari.
+            </p>
+          </div>
+          <span class="count-pill" id="potensiCount" hidden></span>
+        </div>
+
+        <div class="toolbar reveal">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              type="search"
+              id="potensiSearch"
+              class="search-input"
+              data-i18n-placeholder="searchPotensiPlaceholder"
+              placeholder="Cari potensi desa..."
+              autocomplete="off"
+            >
+            <button type="button" class="search-clear" id="potensiSearchClear" hidden data-i18n-aria="clearSearchAria" aria-label="Hapus pencarian">&times;</button>
+          </div>
+        </div>
+
+        <div id="potensiContainer" class="cards-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section" id="umkm" aria-labelledby="umkmHeading">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header">
+            <span class="eyebrow" data-i18n="umkmEyebrow">Ekonomi Lokal</span>
+            <h2 class="section-title" id="umkmHeading" data-i18n="umkmTitle">Katalog UMKM</h2>
+            <p class="section-subtitle" data-i18n="umkmSubtitle">
+              Produk dan usaha masyarakat lokal Desa Kertosari.
+            </p>
+          </div>
+          <span class="count-pill" id="umkmCount" hidden></span>
+        </div>
+
+        <div class="toolbar reveal">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+              type="search"
+              id="umkmSearch"
+              class="search-input"
+              data-i18n-placeholder="searchUmkmPlaceholder"
+              placeholder="Cari nama UMKM, produk, atau dusun..."
+              autocomplete="off"
+            >
+            <button type="button" class="search-clear" id="umkmSearchClear" hidden data-i18n-aria="clearSearchAria" aria-label="Hapus pencarian">&times;</button>
+          </div>
+
+          <div class="filter-chips" id="umkmCategories" hidden role="group" data-i18n-aria="filterCategoryAria" aria-label="Filter kategori UMKM"></div>
+        </div>
+
+        <div id="umkmContainer" class="cards-grid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3 class="footer-brand" data-i18n="brandName">Desa Kertosari</h3>
+        <p class="footer-label" data-i18n="footerOfficeLabel">Alamat Kantor Desa</p>
+        <p class="footer-address" data-i18n="footerAddress">
+          Brayotimur, Kertosari, Kec. Singorojo, Kabupaten Kendal, Jawa Tengah 51382
+        </p>
+        <button type="button" class="footer-copy-btn" data-copy-address>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span data-i18n="copyAddressBtn">Salin Alamat</span>
+        </button>
+      </div>
+
+      <div class="footer-credit-block">
+        <div class="footer-credit-text">
+          <p class="footer-label" data-i18n="footerCreditLabel">Disusun oleh</p>
+          <p class="footer-credit" data-i18n="footerCredit">Giat 18 Unnes</p>
+          <p class="footer-copy">&copy; <span id="footerYear"></span> <span data-i18n="brandName">Desa Kertosari</span></p>
+        </div>
+        <img class="footer-logo" src="assets/logo%20KKN.png" alt="Logo KKN">
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-dialog" role="document">
+      <button
+        type="button"
+        class="modal-close"
+        id="modalClose"
+        data-i18n-aria="btnClose"
+        aria-label="Tutup"
+      >&times;</button>
+
+      <div class="modal-media" id="modalMedia"></div>
+
+      <div class="modal-body">
+        <span class="modal-badge" id="modalBadge" hidden></span>
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <p class="modal-meta" id="modalMeta" hidden></p>
+        <p class="modal-description" id="modalDescription"></p>
+
+        <div class="modal-actions" id="modalActions" hidden>
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-whatsapp"
+            id="modalWaBtn"
+            hidden
+          ></a>
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline"
+            id="modalMapsBtn"
+            hidden
+          ></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="back-to-top" id="backToTop" data-i18n-aria="backToTop" aria-label="Kembali ke atas">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="lang.js?v=3" defer></script>
+  <script src="app.js?v=3" defer></script>
+</body>
+</html>
