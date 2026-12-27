@@ -11,10 +11,49 @@
     external: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`,
   };
 
+  const DEFAULT_PROFIL_TEMPLATES = {
+    id: "Desa Kertosari terletak di Kecamatan Singorojo, Kabupaten Kendal, Jawa Tengah, dengan luas daerah mencapai {luas} km². Secara administratif, wilayah desa ini terbagi ke dalam {dusun} dusun yang mencakup {rw} RW dan {rt} RT. Desa Kertosari dihuni oleh {jiwa} jiwa{catatan_jiwa}.",
+    en: "Kertosari Village is located in Singorojo District, Kendal Regency, Central Java, covering an area of {luas} km². Administratively, the village is divided into {dusun} hamlets encompassing {rw} community units (RW) and {rt} neighborhood units (RT). Kertosari Village is home to {jiwa} residents{catatan_jiwa}.",
+  };
+
+  const statNumEls = document.querySelectorAll(".stat-num[data-count]");
+  const statLuasEl = document.getElementById("statLuas") || statNumEls[0] || null;
+  const statDusunEl = document.getElementById("statDusun") || statNumEls[1] || null;
+  const statRwEl = document.getElementById("statRw") || statNumEls[2] || null;
+  const statRtEl = document.getElementById("statRt") || statNumEls[3] || null;
+  const statJiwaEl = document.getElementById("statJiwa") || statNumEls[4] || null;
+  const initialSourceLinkEl = document.querySelector(".stats-source a");
+
+  function readInitialNum(el, fallback, attr = "count") {
+    if (!el) return fallback;
+    const raw = el.dataset?.[attr];
+    if (raw === undefined || raw === "") return fallback;
+    const num = Number(raw);
+    return Number.isFinite(num) ? num : fallback;
+  }
+
+  const defaultProfil = {
+    luas: readInitialNum(statLuasEl, 13.55),
+    luasDecimals: readInitialNum(statLuasEl, 2, "decimals"),
+    dusun: readInitialNum(statDusunEl, 6),
+    rw: readInitialNum(statRwEl, 14),
+    rt: readInitialNum(statRtEl, 66),
+    jiwa: readInitialNum(statJiwaEl, 11266),
+    terbanyak: true,
+    sumberNama: (
+      initialSourceLinkEl?.textContent ||
+      dict.id?.statSourceLink ||
+      "Kecamatan Singorojo Dalam Angka 2026 (BPS Kabupaten Kendal)"
+    ).trim(),
+    sumberNamaEn: (dict.en?.statSourceLink || "").trim(),
+    sumberLink: (initialSourceLinkEl?.getAttribute("href") || "").trim(),
+  };
+
   const state = {
     lang: "id",
     theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
     enableEnglish: false,
+    profil: { ...defaultProfil },
     potensi: [],
     umkm: [],
     potensiStatus: "loading",
@@ -23,6 +62,7 @@
     umkmQuery: "",
     umkmCategory: "__all__",
     statsAnimated: false,
+    statsAnimating: false,
     activeModal: null,
     lastTrigger: null,
     modalCloseTimer: null,
@@ -38,8 +78,22 @@
     themeToggle: document.getElementById("themeToggle"),
     langSwitch: document.getElementById("langSwitch"),
     langButtons: document.querySelectorAll(".lang-btn"),
+    profilDescription:
+      document.getElementById("profilDescription") ||
+      document.querySelector(".profil-description"),
     statsGrid: document.getElementById("statsGrid"),
-    statNums: document.querySelectorAll(".stat-num[data-count]"),
+    statNums: statNumEls,
+    statLuas: statLuasEl,
+    statDusun: statDusunEl,
+    statRw: statRwEl,
+    statRt: statRtEl,
+    statJiwa: statJiwaEl,
+    statJiwaLabel:
+      document.getElementById("statJiwaLabel") ||
+      document.querySelector('[data-i18n="statJiwaLabel"]'),
+    statsSource:
+      document.getElementById("statsSource") ||
+      document.querySelector(".stats-source"),
     potensiCount: document.getElementById("potensiCount"),
     umkmCount: document.getElementById("umkmCount"),
     potensiSearch: document.getElementById("potensiSearch"),
@@ -86,6 +140,97 @@
     }).format(value);
   }
 
+  function setStatEl(el, value, decimals = 0) {
+    if (!el || !Number.isFinite(value)) return;
+    el.dataset.count = String(value);
+    el.dataset.decimals = String(decimals);
+    if (!state.statsAnimating) {
+      el.textContent = formatNumber(value, decimals);
+    }
+  }
+
+  function renderProfilParagraph() {
+    if (!els.profilDescription) return;
+    const p = state.profil;
+    const rawTemplate = t("profilDesc");
+    const template =
+      rawTemplate && rawTemplate.includes("{luas}")
+        ? rawTemplate
+        : DEFAULT_PROFIL_TEMPLATES[state.lang] || DEFAULT_PROFIL_TEMPLATES.id;
+
+    const catatanJiwa = p.terbanyak
+      ? state.lang === "en"
+        ? " and is recorded as the most populous village in Singorojo District"
+        : " dan tercatat sebagai desa dengan jumlah penduduk terbanyak di Kecamatan Singorojo"
+      : "";
+
+    els.profilDescription.textContent = template
+      .replaceAll("{luas}", formatNumber(p.luas, p.luasDecimals))
+      .replaceAll("{dusun}", formatNumber(p.dusun, 0))
+      .replaceAll("{rw}", formatNumber(p.rw, 0))
+      .replaceAll("{rt}", formatNumber(p.rt, 0))
+      .replaceAll("{jiwa}", formatNumber(p.jiwa, 0))
+      .replaceAll("{catatan_jiwa}", catatanJiwa);
+  }
+
+  function renderProfilSource() {
+    const container = els.statsSource;
+    if (!container) return;
+
+    const p = state.profil;
+    const prefix =
+      t("statSourcePrefix") || (state.lang === "en" ? "Source:" : "Sumber:");
+    const label =
+      state.lang === "en" && p.sumberNamaEn ? p.sumberNamaEn : p.sumberNama;
+
+    if (!label) {
+      container.hidden = true;
+      return;
+    }
+
+    container.hidden = false;
+    container.innerHTML = "";
+
+    const prefixEl = document.createElement("span");
+    prefixEl.textContent = prefix;
+    container.append(prefixEl, document.createTextNode(" "));
+
+    if (isValidHttpUrl(p.sumberLink)) {
+      const linkEl = document.createElement("a");
+      linkEl.href = cleanCell(p.sumberLink);
+      linkEl.target = "_blank";
+      linkEl.rel = "noopener noreferrer";
+      linkEl.textContent = label;
+      container.appendChild(linkEl);
+    } else {
+      const textEl = document.createElement("span");
+      textEl.textContent = label;
+      container.appendChild(textEl);
+    }
+  }
+
+  function renderProfil() {
+    const p = state.profil;
+    setStatEl(els.statLuas, p.luas, p.luasDecimals);
+    setStatEl(els.statDusun, p.dusun, 0);
+    setStatEl(els.statRw, p.rw, 0);
+    setStatEl(els.statRt, p.rt, 0);
+    setStatEl(els.statJiwa, p.jiwa, 0);
+
+    if (els.statJiwaLabel) {
+      els.statJiwaLabel.textContent = p.terbanyak
+        ? t("statJiwaLabelMost") ||
+          (state.lang === "en"
+            ? "Residents (Most in Singorojo)"
+            : "Jiwa (Terbanyak di Singorojo)")
+        : t("statJiwaLabelBase") ||
+          (state.lang === "en" ? "Residents" : "Jiwa");
+    }
+
+    renderProfilParagraph();
+    renderProfilSource();
+  }
+
   function updateFormattedStats() {
     els.statNums.forEach((el) => {
       const target = Number(el.dataset.count);
@@ -101,12 +246,14 @@
     state.statsAnimated = true;
 
     const prefersReduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) {
       updateFormattedStats();
       return;
     }
 
+    state.statsAnimating = true;
     const duration = 950;
     const start = performance.now();
 
@@ -116,11 +263,14 @@
       els.statNums.forEach((el) => {
         const target = Number(el.dataset.count);
         const decimals = Number(el.dataset.decimals || 0);
-        el.textContent = formatNumber(target * eased, decimals);
+        if (Number.isFinite(target)) {
+          el.textContent = formatNumber(target * eased, decimals);
+        }
       });
       if (progress < 1) {
         requestAnimationFrame(step);
       } else {
+        state.statsAnimating = false;
         updateFormattedStats();
       }
     }
@@ -175,9 +325,7 @@
     });
 
     updateThemeButtonLabel();
-    if (state.statsAnimated) {
-      updateFormattedStats();
-    }
+    renderProfil();
   }
 
   function setLanguage(lang, syncUrl = true) {
@@ -330,6 +478,139 @@
     } catch {
       return false;
     }
+  }
+
+  function parseDecimalNumber(raw) {
+    if (!hasText(raw)) return null;
+    let str = cleanCell(raw)
+      .replace(/\s*(km²|km2)$/i, "")
+      .replace(/\s+/g, "");
+    if (!str) return null;
+
+    const lastComma = str.lastIndexOf(",");
+    const lastDot = str.lastIndexOf(".");
+
+    if (lastComma !== -1 && lastDot !== -1) {
+      if (lastComma > lastDot) {
+        str = str.replace(/\./g, "").replace(",", ".");
+      } else {
+        str = str.replace(/,/g, "");
+      }
+    } else if (lastComma !== -1) {
+      str = str.replace(/,/g, ".");
+    }
+
+    if (!/^\d+(\.\d+)?$/.test(str)) return null;
+    const value = Number(str);
+    if (!Number.isFinite(value) || value < 0) return null;
+
+    const decPart = str.split(".")[1] || "";
+    return { value, decimals: Math.min(decPart.length, 4) };
+  }
+
+  function parseIntegerNumber(raw) {
+    if (!hasText(raw)) return null;
+    const str = cleanCell(raw)
+      .replace(/\s*(jiwa|orang|penduduk|dusun|rw|rt)$/i, "")
+      .replace(/\s+/g, "");
+    if (!str) return null;
+
+    if (/^\d+$/.test(str)) {
+      const value = Number(str);
+      return Number.isSafeInteger(value) && value >= 0 ? value : null;
+    }
+
+    // Aman bila admin terlanjur mengetik pemisah ribuan (mis. 11.266 atau 11,266)
+    if (/^\d{1,3}([.,]\d{3})+$/.test(str)) {
+      const value = Number(str.replace(/[.,]/g, ""));
+      return Number.isSafeInteger(value) && value >= 0 ? value : null;
+    }
+
+    return null;
+  }
+
+  function parseYesNo(raw) {
+    const val = cleanCell(raw).toLowerCase();
+    if (["ya", "yes", "true", "1", "iya"].includes(val)) return true;
+    if (["tidak", "no", "false", "0", "bukan", "nggak", "enggak"].includes(val)) {
+      return false;
+    }
+    return null;
+  }
+
+  function applyProfilRow(row) {
+    if (!row || typeof row !== "object") return;
+    const next = { ...state.profil };
+
+    const luas = parseDecimalNumber(row.luas_km2);
+    if (luas) {
+      next.luas = luas.value;
+      next.luasDecimals = luas.decimals;
+    } else if (hasText(row.luas_km2)) {
+      console.warn(`[Profil] Nilai Luas_km2 tidak valid: "${row.luas_km2}"`);
+    }
+
+    const dusun = parseIntegerNumber(row.jumlah_dusun);
+    if (dusun !== null) {
+      next.dusun = dusun;
+    } else if (hasText(row.jumlah_dusun)) {
+      console.warn(`[Profil] Nilai Jumlah_Dusun tidak valid: "${row.jumlah_dusun}"`);
+    }
+
+    const rw = parseIntegerNumber(row.jumlah_rw);
+    if (rw !== null) {
+      next.rw = rw;
+    } else if (hasText(row.jumlah_rw)) {
+      console.warn(`[Profil] Nilai Jumlah_RW tidak valid: "${row.jumlah_rw}"`);
+    }
+
+    const rt = parseIntegerNumber(row.jumlah_rt);
+    if (rt !== null) {
+      next.rt = rt;
+    } else if (hasText(row.jumlah_rt)) {
+      console.warn(`[Profil] Nilai Jumlah_RT tidak valid: "${row.jumlah_rt}"`);
+    }
+
+    const jiwa = parseIntegerNumber(row.jumlah_jiwa);
+    if (jiwa !== null) {
+      next.jiwa = jiwa;
+    } else if (hasText(row.jumlah_jiwa)) {
+      console.warn(`[Profil] Nilai Jumlah_Jiwa tidak valid: "${row.jumlah_jiwa}"`);
+    }
+
+    const terbanyak = parseYesNo(row.terbanyak_di_singorojo);
+    if (terbanyak !== null) {
+      next.terbanyak = terbanyak;
+    } else if (hasText(row.terbanyak_di_singorojo)) {
+      console.warn(
+        `[Profil] Nilai Terbanyak_Di_Singorojo tidak dikenali (gunakan Ya/Tidak): "${row.terbanyak_di_singorojo}"`
+      );
+    }
+
+    if (hasText(row.sumber_nama)) {
+      next.sumberNama = cleanCell(row.sumber_nama);
+      next.sumberNamaEn = hasText(row.sumber_nama_en)
+        ? cleanCell(row.sumber_nama_en)
+        : "";
+      next.sumberLink = isValidHttpUrl(row.sumber_link)
+        ? cleanCell(row.sumber_link)
+        : "";
+    } else {
+      if (hasText(row.sumber_nama_en)) {
+        next.sumberNamaEn = cleanCell(row.sumber_nama_en);
+      }
+      if (isValidHttpUrl(row.sumber_link)) {
+        next.sumberLink = cleanCell(row.sumber_link);
+      } else if (
+        Object.prototype.hasOwnProperty.call(row, "sumber_link") &&
+        !hasText(row.sumber_link)
+      ) {
+        next.sumberLink = "";
+      }
+    }
+
+    state.profil = next;
+    renderProfil();
   }
 
   function toDriveThumbnail(rawUrl) {
@@ -847,6 +1128,26 @@
     return validator ? rows.filter(validator) : rows.filter(isTampil);
   }
 
+  async function loadProfilTab(csvUrl) {
+    if (!isValidHttpUrl(csvUrl)) return;
+    try {
+      const res = await fetch(csvUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      const rows = parseCsv(text);
+      if (rows.length === 0) {
+        console.warn("[Profil] Baris data (baris 2) pada tab Profil masih kosong.");
+        return;
+      }
+      applyProfilRow(rows[0]);
+    } catch (err) {
+      console.warn(
+        "[Profil] Gagal memuat tab Profil, memakai data awal:",
+        err.message
+      );
+    }
+  }
+
   async function loadAllData() {
     renderPotensi();
     renderUmkm();
@@ -897,6 +1198,7 @@
     };
 
     await Promise.all([
+      loadProfilTab(config.profilCsvUrl),
       loadTab(
         config.potensiCsvUrl,
         "potensi",
