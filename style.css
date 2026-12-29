@@ -142,20 +142,11 @@ a {
 }
 
 .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #1b4b38, #2d7a59);
-  color: #ffffff;
+  object-fit: contain;
   flex-shrink: 0;
-}
-
-[data-theme="dark"] .brand-mark {
-  background: linear-gradient(135deg, #2b7b58, #63c596);
-  color: #0b130f;
 }
 
 .nav-right {

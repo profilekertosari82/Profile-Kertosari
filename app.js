@@ -671,7 +671,7 @@
   }
 
   // Validasi UMKM: Status = Tampil (Arsip/kosong tidak tampil).
-  // Wajib: Nama_UMKM, Kategori, Dusun_Alamat, Deskripsi_Produk, & Kategori_EN (sisanya opsional).
+  // Wajib: Nama_UMKM, Kategori, & Dusun_Alamat (sisanya opsional).
   function isValidUmkmRow(row) {
     if (!isTampil(row)) return false;
 
@@ -679,8 +679,6 @@
     if (!hasText(row.nama_umkm)) missing.push("Nama_UMKM");
     if (!hasText(row.kategori)) missing.push("Kategori");
     if (!hasText(row.dusun_alamat)) missing.push("Dusun_Alamat");
-    if (!hasText(row.deskripsi_produk)) missing.push("Deskripsi_Produk");
-    if (!hasText(row.kategori_en)) missing.push("Kategori_EN");
 
     if (missing.length > 0) {
       console.warn(
